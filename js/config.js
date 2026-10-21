@@ -17,7 +17,7 @@ const SITE_CONFIG = {
   // que tu lui écris. La date du dessus se met à jour toute seule.
   noteDuJour: {
     titre: "Note du jour",
-    texte: "J'espère que ce 'projet' te feras plaisir car j'y ai mis tout mon temps et mon amour. j'ai la chance d'avoir eu quelqu'un a qui offrir ce genre de choses/petites attentions. Merci"
+    texte: "Aujourd'hui, cela va faire une semaine que tu m'as bloqué de partout. Chaque matin, quand je me lève, j'espère recevoir une notification de toi, comme avant, te demander si tu as bien dormi et surtout te demander quand est-ce qu'on se revoit.\n\nTu me manques. Je t'aime, Morgane."
   },
 
   // --- Texte d'ouverture (juste sous le hero) ---
