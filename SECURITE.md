@@ -38,7 +38,8 @@ node -e "console.log(require('crypto').createHash('sha256').update('NOUVEAU_MOT_
 ## 2. Journal des visites et des tentatives
 
 Chaque visite du site et chaque tentative de mot de passe est
-enregistrée dans `logs/connexions.json` sur Vercel Blob, avec :
+enregistrée sur Vercel Blob, dans un petit fichier par entrée
+(`logs/<horodatage>.json`), avec :
 
 - la date et l'heure ;
 - le type (`visite` ou `mot-de-passe`) ;
@@ -84,8 +85,9 @@ Dans Vercel : `Settings → Environment Variables`, ajoute
   une personne qui posséderait déjà le lien direct d'une photo pourrait
   encore l'ouvrir. Pour une confidentialité totale, il faudrait servir
   les médias via des URL signées.
-- Le journal garde les 5 000 dernières entrées (les plus anciennes sont
-  supprimées automatiquement).
+- Chaque entrée est un fichier séparé : rien n'est écrasé. La page
+  `/logs.html` affiche les 1 000 entrées les plus récentes ; les plus
+  anciennes restent stockées sur Vercel Blob.
 - Les adresses IP et la localisation sont des données personnelles.
   Pense à prévenir les visiteurs (par exemple une petite mention sur le
   site) et à ne pas conserver le journal plus longtemps que nécessaire.
