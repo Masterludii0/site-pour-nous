@@ -1,0 +1,138 @@
+/* ============================================================
+   ACCES.CSS — cadenas du dossier privé (dossier.html)
+   Mêmes couleurs et polices que le reste du site.
+   ============================================================ */
+
+.acces-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(43, 22, 34, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.acces-modal[hidden] {
+  display: none;
+}
+
+/* Le bouton "+" est masqué tant que le dossier est verrouillé.
+   (La règle [hidden] du navigateur est écrasée par le display du bouton.) */
+.ajouter-btn[hidden] {
+  display: none;
+}
+
+.acces-modal__card {
+  width: min(100%, 400px);
+  padding: 2.25rem 2rem 2rem;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 40px 80px -30px rgba(43, 22, 34, 0.6);
+  text-align: center;
+  animation: accesApparition 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes accesApparition {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.acces-modal__lock {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  background: linear-gradient(155deg, var(--rose-gold) 0%, var(--wine) 100%);
+  font-size: 1.75rem;
+  box-shadow: 0 18px 32px -18px rgba(110, 30, 59, 0.65);
+}
+
+.acces-modal__title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  color: var(--wine-dark);
+  margin-bottom: 0.6rem;
+}
+
+.acces-modal__text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+.acces-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  text-align: left;
+}
+
+.acces-modal__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.acces-modal__label input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-on-light);
+  border-radius: 12px;
+  background: var(--blush-light);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+}
+
+.acces-modal__label input:focus {
+  outline: none;
+  border-color: var(--wine);
+  background: var(--paper);
+}
+
+.acces-modal__message {
+  min-height: 1.2rem;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--wine);
+  text-align: center;
+}
+
+.acces-modal__submit {
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  background: var(--wine);
+  color: var(--paper);
+  font-weight: 500;
+  box-shadow: 0 16px 30px -16px rgba(110, 30, 59, 0.55);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.acces-modal__submit:hover:not(:disabled) {
+  background: var(--wine-dark);
+  transform: translateY(-2px);
+}
+
+.acces-modal__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

@@ -112,6 +112,33 @@
   font-weight: 300;
 }
 
+/* Dossier protégé par mot de passe */
+.dossier-card__preview--locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: linear-gradient(155deg, var(--ink-soft) 0%, var(--wine-dark) 100%);
+  color: var(--paper);
+}
+
+.dossier-card__lock {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.dossier-card__lock-text {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 251, 250, 0.75);
+}
+
+.dossier-card--locked .dossier-card__date {
+  color: var(--wine);
+}
+
 .dossier-card__play {
   position: absolute;
   inset: 0;

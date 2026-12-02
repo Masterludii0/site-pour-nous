@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Journal du site — privé</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%92%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --wine: #6e1e3b;
+      --wine-dark: #4a1428;
+      --blush: #f6dce2;
+      --blush-light: #fbedf0;
+      --paper: #fffbfa;
+      --ink: #2b1622;
+      --muted: #7a5c67;
+      --line: rgba(110, 30, 59, 0.14);
+      --gold: #c9a227;
+      --ok: #2f7d4f;
+      --ko: #b23a48;
+      --font-body: "Sora", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Fraunces", ui-serif, Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--blush-light), var(--blush));
+    }
+    a { color: var(--wine); }
+    .page { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header.top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    header.top h1 { font-family: var(--font-display); color: var(--wine-dark); margin: 0; font-size: 1.8rem; }
+    header.top p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    button, .btn {
+      font: inherit; border: none; cursor: pointer; border-radius: 999px;
+      padding: 0.65rem 1.2rem; background: var(--wine); color: var(--paper);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    button:hover { background: var(--wine-dark); transform: translateY(-1px); }
+    button.ghost { background: transparent; color: var(--wine); border: 1px solid var(--line); }
+    button.ghost:hover { background: rgba(110, 30, 59, 0.06); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+
+    .card {
+      background: var(--paper); border-radius: 20px; padding: 1.5rem;
+      box-shadow: 0 30px 60px -35px rgba(74, 20, 40, 0.45);
+    }
+
+    /* Connexion */
+    .login { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+    .login h2 { font-family: var(--font-display); color: var(--wine-dark); margin: 0 0 0.5rem; }
+    .login p { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+    .login form { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1.3rem; text-align: left; }
+    .login label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    input[type="password"], input[type="search"] {
+      width: 100%; padding: 0.85rem 1rem; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--blush-light); font: inherit; color: var(--ink);
+    }
+    input:focus { outline: none; border-color: var(--wine); background: var(--paper); }
+    .msg { min-height: 1.2rem; font-size: 0.85rem; color: var(--ko); text-align: center; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.9rem; margin-bottom: 1.25rem; }
+    .stat { background: var(--paper); border-radius: 16px; padding: 1.1rem 1.2rem; box-shadow: 0 20px 40px -32px rgba(74, 20, 40, 0.4); }
+    .stat b { display: block; font-size: 1.7rem; color: var(--wine-dark); font-family: var(--font-display); }
+    .stat span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-bottom: 1rem; }
+    .toolbar input[type="search"] { max-width: 320px; }
+    .toolbar .spacer { flex: 1; }
+    .badge { display: inline-block; padding: 0.18rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; }
+    .badge--visite { background: rgba(110, 30, 59, 0.1); color: var(--wine); }
+    .badge--mdp { background: rgba(201, 162, 39, 0.16); color: #8a6d10; }
+    .badge--ok { background: rgba(47, 125, 79, 0.13); color: var(--ok); }
+    .badge--ko { background: rgba(178, 58, 72, 0.12); color: var(--ko); }
+
+    .table-wrap { overflow-x: auto; border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.7rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--paper); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+    tbody tr:hover { background: var(--blush-light); }
+    td.num { white-space: nowrap; }
+    td.ip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+    .ua { color: var(--muted); font-size: 0.78rem; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { text-align: center; color: var(--muted); padding: 2rem; }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .stat b { font-size: 1.4rem; }
+      .ua { max-width: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Connexion -->
+    <section class="card login" id="login">
+      <h2>Journal du site</h2>
+      <p>Page privée. Entre la clé d'administration pour voir les visites et les tentatives de mot de passe.</p>
+      <form id="login-form">
+        <label>
+          <span>Clé d'administration</span>
+          <input type="password" id="cle" autocomplete="current-password" required>
+        </label>
+        <p class="msg" id="login-msg" aria-live="polite"></p>
+        <button type="submit" id="login-btn">Ouvrir le journal</button>
+      </form>
+    </section>
+
+    <!-- Journal -->
+    <section id="journal" class="hidden">
+      <header class="top">
+        <div>
+          <h1>Journal du site</h1>
+          <p id="resume">Chargement…</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="refresh">Actualiser</button>
+          <button type="button" class="ghost" id="csv">Télécharger en CSV</button>
+          <button type="button" id="logout">Se déconnecter</button>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="stat"><b id="stat-visites">0</b><span>Visites</span></div>
+        <div class="stat"><b id="stat-tentatives">0</b><span>Tentatives de mot de passe</span></div>
+        <div class="stat"><b id="stat-reussies">0</b><span>Accès réussis</span></div>
+        <div class="stat"><b id="stat-echecs">0</b><span>Échecs</span></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="recherche" placeholder="Rechercher une IP, une ville, un pays…">
+        <select id="filtre" style="padding:0.7rem 0.9rem;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:inherit;color:var(--ink)">
+          <option value="tous">Tout</option>
+          <option value="visite">Visites</option>
+          <option value="mdp">Tentatives de mot de passe</option>
+          <option value="ok">Accès réussis</option>
+          <option value="ko">Échecs</option>
+        </select>
+        <span class="spacer"></span>
+        <span id="compteur" class="badge badge--visite"></span>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Résultat</th>
+              <th>IP</th>
+              <th>Localisation</th>
+              <th>Page / dossier</th>
+              <th>Navigateur</th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+        <p class="empty hidden" id="vide">Aucune entrée pour l'instant.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var CLE_STORAGE = "journal_admin_cle";
+      var etat = { logs: [], cle: "" };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function echapper(valeur) {
+        return String(valeur === null || valeur === undefined ? "" : valeur)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatDate(iso) {
+        var d = new Date(iso);
+        if (isNaN(d)) return iso || "";
+        return d.toLocaleString("fr-FR", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function localisation(log) {
+        var morceaux = [];
+        if (log.ville) morceaux.push(log.ville);
+        if (log.region && log.region !== log.ville) morceaux.push(log.region);
+        if (log.pays) morceaux.push(log.pays);
+        return morceaux.join(", ") || "—";
+      }
+
+      function typeBadge(log) {
+        return log.type === "mot-de-passe"
+          ? '<span class="badge badge--mdp">Mot de passe</span>'
+          : '<span class="badge badge--visite">Visite</span>';
+      }
+
+      function resultatBadge(log) {
+        if (log.type !== "mot-de-passe") return "—";
+        if (log.bloque) return '<span class="badge badge--ko">Bloqué</span>';
+        return log.succes
+          ? '<span class="badge badge--ok">Réussi</span>'
+          : '<span class="badge badge--ko">Échec</span>';
+      }
+
+      function pageOuDossier(log) {
+        if (log.type === "mot-de-passe") {
+          return log.dossier === "moi" ? "Dossier Ethanaël" : ("Dossier " + (log.dossier || "—"));
+        }
+        return log.page || "—";
+      }
+
+      function filtrer() {
+        var texte = $("recherche").value.trim().toLowerCase();
+        var filtre = $("filtre").value;
+
+        return etat.logs.filter(function (log) {
+          if (filtre === "visite" && log.type !== "visite") return false;
+          if (filtre === "mdp" && log.type !== "mot-de-passe") return false;
+          if (filtre === "ok" && !(log.type === "mot-de-passe" && log.succes && !log.bloque)) return false;
+          if (filtre === "ko" && !(log.type === "mot-de-passe" && (!log.succes || log.bloque))) return false;
+
+          if (!texte) return true;
+          var contenu = [
+            log.ip, log.ville, log.region, log.pays, log.page, log.dossier,
+            log.userAgent, log.provenance
+          ].join(" ").toLowerCase();
+          return contenu.indexOf(texte) !== -1;
+        });
+      }
+
+      function afficher() {
+        var logs = filtrer();
+        var tbody = $("lignes");
+        tbody.innerHTML = "";
+
+        logs.forEach(function (log) {
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td class="num">' + echapper(formatDate(log.date)) + "</td>" +
+            "<td>" + typeBadge(log) + "</td>" +
+            "<td>" + resultatBadge(log) + "</td>" +
+            '<td class="ip">' + echapper(log.ip || "—") + "</td>" +
+            "<td>" + echapper(localisation(log)) + "</td>" +
+            "<td>" + echapper(pageOuDossier(log)) + "</td>" +
+            '<td class="ua" title="' + echapper(log.userAgent || "") + '">' +
+              echapper(log.userAgent || "—") + "</td>";
+          tbody.appendChild(tr);
+        });
+
+        $("vide").classList.toggle("hidden", logs.length > 0);
+        $("compteur").textContent = logs.length + " entrée" + (logs.length > 1 ? "s" : "") + " affichée" + (logs.length > 1 ? "s" : "");
+
+        var visites = etat.logs.filter(function (l) { return l.type === "visite"; }).length;
+        var tentatives = etat.logs.filter(function (l) { return l.type === "mot-de-passe"; }).length;
+        var reussies = etat.logs.filter(function (l) { return l.type === "mot-de-passe" && l.succes && !l.bloque; }).length;
+        var echecs = etat.logs.filter(function (l) { return l.type === "mot-de-passe" && (!l.succes || l.bloque); }).length;
+
+        $("stat-visites").textContent = visites;
+        $("stat-tentatives").textContent = tentatives;
+        $("stat-reussies").textContent = reussies;
+        $("stat-echecs").textContent = echecs;
+        $("resume").textContent = etat.logs.length + " entrée" + (etat.logs.length > 1 ? "s" : "") + " au total — la plus récente en haut.";
+      }
+
+      async function charger(cle) {
+        var reponse = await fetch("/api/logs?limite=2000", {
+          headers: { "x-cle-admin": cle },
+          cache: "no-store"
+        });
+
+        if (reponse.status === 401) throw new Error("Clé incorrecte.");
+        if (!reponse.ok) {
+          var err = await reponse.json().catch(function () { return {}; });
+          throw new Error(err.erreur || "Lecture impossible.");
+        }
+
+        var donnees = await reponse.json();
+        etat.logs = donnees.logs || [];
+        etat.cle = cle;
+        sessionStorage.setItem(CLE_STORAGE, cle);
+
+        $("login").classList.add("hidden");
+        $("journal").classList.remove("hidden");
+        afficher();
+      }
+
+      $("login-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var cle = $("cle").value.trim();
+        if (!cle) return;
+        $("login-btn").disabled = true;
+        $("login-msg").textContent = "Vérification…";
+        try {
+          await charger(cle);
+          $("login-msg").textContent = "";
+        } catch (erreur) {
+          $("login-msg").textContent = erreur.message || "Clé incorrecte.";
+          sessionStorage.removeItem(CLE_STORAGE);
+        } finally {
+          $("login-btn").disabled = false;
+        }
+      });
+
+      $("refresh").addEventListener("click", async function () {
+        try {
+          await charger(etat.cle);
+        } catch (erreur) {
+          alert(erreur.message || "Actualisation impossible.");
+        }
+      });
+
+      $("recherche").addEventListener("input", afficher);
+      $("filtre").addEventListener("change", afficher);
+
+      $("csv").addEventListener("click", async function () {
+        try {
+          var reponse = await fetch("/api/logs?limite=2000&format=csv", {
+            headers: { "x-cle-admin": etat.cle },
+            cache: "no-store"
+          });
+          if (!reponse.ok) throw new Error("Téléchargement impossible.");
+          var blob = await reponse.blob();
+          var lien = document.createElement("a");
+          lien.href = URL.createObjectURL(blob);
+          lien.download = "journal-site.csv";
+          document.body.appendChild(lien);
+          lien.click();
+          lien.remove();
+          setTimeout(function () { URL.revokeObjectURL(lien.href); }, 2000);
+        } catch (erreur) {
+          alert(erreur.message || "Téléchargement impossible.");
+        }
+      });
+
+      $("logout").addEventListener("click", function () {
+        sessionStorage.removeItem(CLE_STORAGE);
+        etat.logs = [];
+        etat.cle = "";
+        $("journal").classList.add("hidden");
+        $("login").classList.remove("hidden");
+        $("cle").value = "";
+      });
+
+      // Reconnexion automatique si la clé est déjà dans l'onglet.
+      var cleMemorisee = sessionStorage.getItem(CLE_STORAGE);
+      if (cleMemorisee) {
+        charger(cleMemorisee).catch(function () {
+          sessionStorage.removeItem(CLE_STORAGE);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

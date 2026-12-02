@@ -20,6 +20,7 @@
 
 import { S3Client, PutObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { dossierEstProtege, accesAutorise } from '../lib/acces.js';
 
 const DOSSIERS_AUTORISES = ['moi', 'morgane'];
 
@@ -109,6 +110,10 @@ export default async function handler(req, res) {
 
     if (!DOSSIERS_AUTORISES.includes(dossier)) {
       return res.status(400).json({ erreur: 'Dossier inconnu' });
+    }
+
+    if (dossierEstProtege(dossier) && !(await accesAutorise(req, dossier))) {
+      return res.status(401).json({ erreur: 'Mot de passe requis.' });
     }
 
     const type = String(contentType || '').toLowerCase();

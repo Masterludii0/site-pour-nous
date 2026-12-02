@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/music-player.css">
   <link rel="stylesheet" href="css/notifications.css">
   <link rel="stylesheet" href="css/dossier-upload.css">
+  <link rel="stylesheet" href="css/acces.css">
 </head>
 <body>
 
@@ -52,6 +53,25 @@
       <p class="footer__text">Et maintenant — <span data-year>2026</span></p>
     </div>
   </footer>
+
+  <!-- Cadenas : dossier privé (mot de passe) -->
+  <div class="acces-modal" data-acces-modal hidden>
+    <div class="acces-modal__card">
+      <span class="acces-modal__lock" aria-hidden="true">🔒</span>
+      <h2 class="acces-modal__title">Dossier privé</h2>
+      <p class="acces-modal__text">
+        Ce dossier est protégé. Entre le mot de passe pour voir les souvenirs d'Ethanaël.
+      </p>
+      <form class="acces-modal__form" data-acces-form>
+        <label class="acces-modal__label">
+          <span>Mot de passe</span>
+          <input type="password" data-acces-input autocomplete="current-password" required>
+        </label>
+        <p class="acces-modal__message" data-acces-message aria-live="polite"></p>
+        <button type="submit" class="acces-modal__submit" data-acces-submit>Entrer</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Formulaire d'ajout -->
   <div class="uploader-modal" data-uploader-modal hidden>
@@ -115,6 +135,7 @@
   <script src="js/music-config.js"></script>
   <script src="js/music-player.js"></script>
   <script src="js/notifications.js"></script>
+  <script src="js/visites.js"></script>
   <script>
     document.querySelector("[data-year]").textContent = new Date().getFullYear();
   </script>

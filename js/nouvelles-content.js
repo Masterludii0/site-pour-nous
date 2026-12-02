@@ -23,10 +23,15 @@
 
   async function chargerDossier(dossier) {
     let medias = [];
+    let verrouille = false;
     try {
       const reponse = await fetch(`/api/medias?dossier=${encodeURIComponent(dossier.id)}`);
-      const donnees = await reponse.json();
-      medias = (donnees.medias || []).sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (reponse.status === 401) {
+        verrouille = true;
+      } else {
+        const donnees = await reponse.json();
+        medias = (donnees.medias || []).sort((a, b) => new Date(b.date) - new Date(a.date));
+      }
     } catch (e) {
       medias = [];
     }
@@ -34,7 +39,13 @@
     const dernier = medias[0];
 
     let previewHTML;
-    if (!dernier) {
+    if (verrouille) {
+      previewHTML = `
+        <div class="dossier-card__preview dossier-card__preview--locked">
+          <span class="dossier-card__lock" aria-hidden="true">🔒</span>
+          <span class="dossier-card__lock-text">Mot de passe requis</span>
+        </div>`;
+    } else if (!dernier) {
       previewHTML = `
         <div class="dossier-card__preview dossier-card__preview--empty">
           <span class="dossier-card__empty-icon" aria-hidden="true">＋</span>
@@ -53,14 +64,18 @@
     }
 
     const card = document.createElement("a");
-    card.className = "dossier-card";
+    card.className = "dossier-card" + (verrouille ? " dossier-card--locked" : "");
     card.href = `dossier.html?personne=${encodeURIComponent(dossier.id)}`;
     card.innerHTML = `
       ${previewHTML}
       <div class="dossier-card__meta">
         <h3 class="dossier-card__name">${dossier.nom}</h3>
         <p class="dossier-card__date">${
-          dernier ? `Mis à jour le ${formatDate(dernier.date)}` : "Pas encore de nouvelles"
+          verrouille
+            ? "Dossier protégé — clique pour entrer"
+            : dernier
+              ? `Mis à jour le ${formatDate(dernier.date)}`
+              : "Pas encore de nouvelles"
         }</p>
       </div>
     `;

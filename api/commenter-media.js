@@ -7,6 +7,7 @@
 // ============================================================
 
 import { modifierManifeste, ErreurHttp } from '../lib/manifeste.js';
+import { dossierEstProtege, accesAutorise } from '../lib/acces.js';
 
 const DOSSIERS_AUTORISES = ['moi', 'morgane'];
 
@@ -26,6 +27,9 @@ export default async function handler(req, res) {
 
     if (!DOSSIERS_AUTORISES.includes(dossier)) {
       return res.status(400).json({ erreur: 'Dossier inconnu' });
+    }
+    if (dossierEstProtege(dossier) && !(await accesAutorise(req, dossier))) {
+      return res.status(401).json({ erreur: 'Mot de passe requis.' });
     }
     if (!url || !texte || !String(texte).trim()) {
       return res.status(400).json({ erreur: 'Commentaire vide' });

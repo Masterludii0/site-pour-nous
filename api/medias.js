@@ -11,6 +11,7 @@
 
 import { lireManifeste } from '../lib/manifeste.js';
 import { r2EstConfigure, urlPublique, clesExistantes } from '../lib/r2.js';
+import { dossierEstProtege, accesAutorise } from '../lib/acces.js';
 
 const DOSSIERS_AUTORISES = ['moi', 'morgane'];
 
@@ -46,6 +47,11 @@ export default async function handler(req, res) {
       erreur:
         "BLOB_READ_WRITE_TOKEN est absent sur ce déploiement. Vérifie la connexion du Blob store à ce projet et l'environnement Production dans Vercel.",
     });
+  }
+
+  // Dossier privé : sans session valide, on ne renvoie aucun média.
+  if (dossierEstProtege(dossier) && !(await accesAutorise(req, dossier))) {
+    return res.status(401).json({ erreur: 'Mot de passe requis.' });
   }
 
   try {

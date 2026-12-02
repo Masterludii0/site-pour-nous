@@ -100,6 +100,18 @@
   if (titreEl) titreEl.textContent = dossierMeta.nom;
   document.title = `${dossierMeta.nom} — Et maintenant ?`;
 
+  /* ---------- Accès protégé (mot de passe) ---------- */
+  const DOSSIERS_PROTEGES = ["moi"];
+  const estProtege = DOSSIERS_PROTEGES.includes(dossierMeta.id);
+
+  const accesModal = document.querySelector("[data-acces-modal]");
+  const accesForm = document.querySelector("[data-acces-form]");
+  const accesInput = document.querySelector("[data-acces-input]");
+  const accesMessage = document.querySelector("[data-acces-message]");
+  const accesSubmit = document.querySelector("[data-acces-submit]");
+
+  if (fab && estProtege) fab.hidden = true;
+
   let mediasActuels = [];
 
   /* ---------- Chargement + rendu de la grille ---------- */
@@ -142,7 +154,76 @@
     renderGrid();
   }
 
-  chargerMedias();
+  /* ---------- Cadenas : demande du mot de passe ---------- */
+  function afficherVerrou() {
+    if (!accesModal) return;
+    accesModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (fab) fab.hidden = true;
+    if (grilleEl) grilleEl.innerHTML = "";
+    if (videEl) videEl.hidden = true;
+    if (accesInput) setTimeout(function () { accesInput.focus(); }, 60);
+  }
+
+  async function verifierAcces() {
+    try {
+      const reponse = await fetch(
+        `/api/verifier-acces?dossier=${encodeURIComponent(dossierMeta.id)}`,
+        { cache: "no-store" }
+      );
+      const donnees = await reponse.json();
+      return Boolean(donnees.autorise);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function demarrer() {
+    if (estProtege) {
+      const autorise = await verifierAcces();
+      if (!autorise) {
+        afficherVerrou();
+        return;
+      }
+    }
+    if (fab) fab.hidden = false;
+    chargerMedias();
+  }
+
+  if (accesForm) {
+    accesForm.addEventListener("submit", async (evenement) => {
+      evenement.preventDefault();
+      const motDePasse = accesInput ? accesInput.value : "";
+      if (!motDePasse) return;
+
+      accesSubmit.disabled = true;
+      accesMessage.textContent = "Vérification…";
+
+      try {
+        const reponse = await fetch("/api/acces-dossier", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dossier: dossierMeta.id, motDePasse }),
+        });
+        const donnees = await reponse.json().catch(() => ({}));
+        if (!reponse.ok) throw new Error(donnees.erreur || "Mot de passe incorrect.");
+
+        accesModal.hidden = true;
+        document.body.style.overflow = "";
+        accesInput.value = "";
+        accesMessage.textContent = "";
+        if (fab) fab.hidden = false;
+        chargerMedias();
+      } catch (erreur) {
+        accesMessage.textContent = erreur.message || "Mot de passe incorrect.";
+        if (accesInput) accesInput.select();
+      } finally {
+        accesSubmit.disabled = false;
+      }
+    });
+  }
+
+  demarrer();
 
   /* ---------- Lightbox : titre + description visibles seulement ici ---------- */
   const lightbox = document.querySelector(".lightbox");
