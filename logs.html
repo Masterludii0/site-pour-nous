@@ -175,7 +175,7 @@
       "use strict";
 
       var CLE_STORAGE = "journal_admin_cle";
-      var etat = { logs: [], cle: "" };
+      var etat = { logs: [], cle: "", total: 0, tronque: false };
 
       var $ = function (id) { return document.getElementById(id); };
 
@@ -276,11 +276,15 @@
         $("stat-tentatives").textContent = tentatives;
         $("stat-reussies").textContent = reussies;
         $("stat-echecs").textContent = echecs;
-        $("resume").textContent = etat.logs.length + " entrée" + (etat.logs.length > 1 ? "s" : "") + " au total — la plus récente en haut.";
+        $("resume").textContent =
+          etat.total +
+          " entrée" + (etat.total > 1 ? "s" : "") +
+          " au total" + (etat.tronque ? " (au moins)" : "") +
+          " — la plus récente en haut.";
       }
 
       async function charger(cle) {
-        var reponse = await fetch("/api/logs?limite=2000", {
+        var reponse = await fetch("/api/logs?limite=500", {
           headers: { "x-cle-admin": cle },
           cache: "no-store"
         });
@@ -293,6 +297,8 @@
 
         var donnees = await reponse.json();
         etat.logs = donnees.logs || [];
+        etat.total = Number(donnees.total) || etat.logs.length;
+        etat.tronque = Boolean(donnees.tronque);
         etat.cle = cle;
         sessionStorage.setItem(CLE_STORAGE, cle);
 
@@ -331,7 +337,7 @@
 
       $("csv").addEventListener("click", async function () {
         try {
-          var reponse = await fetch("/api/logs?limite=2000&format=csv", {
+          var reponse = await fetch("/api/logs?limite=500&format=csv", {
             headers: { "x-cle-admin": etat.cle },
             cache: "no-store"
           });
